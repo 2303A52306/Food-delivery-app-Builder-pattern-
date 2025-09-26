@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Builder</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80')
+        no-repeat center center/cover;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      color: #e74c3c;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #d35400;
+      margin-top: 25px;
+    }
+
+    .options {
+      margin-bottom: 15px;
+    }
+
+    label {
+      margin-right: 15px;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+      margin-right: 8px;
+    }
+
+    button {
+      width: 48%;
+      padding: 12px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #placeOrder {
+      background: #27ae60;
+      color: white;
+    }
+
+    #placeOrder:hover {
+      background: #219150;
+    }
+
+    #resetOrder {
+      background: #c0392b;
+      color: white;
+    }
+
+    #resetOrder:hover {
+      background: #a93226;
+    }
+
+    .summary {
+      background: #f9f9f9;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .price {
+      font-weight: bold;
+      color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍕 Build Your Pizza</h1>
+
+    <!-- Pizza Size -->
+    <h2>Select Size</h2>
+    <div class="options">
+      <label><input type="radio" name="size" value="Small" data-price="200"> Small (₹200)</label>
+      <label><input type="radio" name="size" value="Medium" data-price="350"> Medium (₹350)</label>
+      <label><input type="radio" name="size" value="Large" data-price="500"> Large (₹500)</label>
+    </div>
+
+    <!-- Toppings -->
+    <h2>Choose Toppings</h2>
+    <div class="options">
+      <label><input type="checkbox" value="Cheese" data-price="50"> Extra Cheese (₹50)</label>
+      <label><input type="checkbox" value="Olives" data-price="40"> Olives (₹40)</label>
+      <label><input type="checkbox" value="Mushrooms" data-price="30"> Mushrooms (₹30)</label>
+      <label><input type="checkbox" value="Paneer" data-price="60"> Paneer (₹60)</label>
+    </div>
+
+    <!-- Add-ons -->
+    <h2>Add-ons</h2>
+    <div class="options">
+      <label><input type="checkbox" value="Cold Drink" data-price="80"> Cold Drink (₹80)</label>
+      <label><input type="checkbox" value="Garlic Bread" data-price="120"> Garlic Bread (₹120)</label>
+    </div>
+
+    <!-- Delivery -->
+    <h2>Delivery Option</h2>
+    <div class="options">
+      <label><input type="radio" name="delivery" value="Home Delivery"> Home Delivery</label>
+      <label><input type="radio" name="delivery" value="Takeaway"> Takeaway</label>
+    </div>
+
+    <!-- Buttons -->
+    <div style="display: flex; justify-content: space-between;">
+      <button id="placeOrder">Place Order</button>
+      <button id="resetOrder">Build Again</button>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary" id="summary">
+      <h2>Order Summary</h2>
+      <p><strong>Size:</strong> Not selected</p>
+      <p><strong>Toppings:</strong> None</p>
+      <p><strong>Add-ons:</strong> None</p>
+      <p><strong>Delivery:</strong> Not selected</p>
+      <p class="price">Total Price: ₹0</p>
+    </div>
+  </div>
+
+  <script>
+    const summary = document.getElementById("summary");
+    const placeOrder = document.getElementById("placeOrder");
+    const resetOrder = document.getElementById("resetOrder");
+
+    function updateSummary() {
+      let size = document.querySelector("input[name='size']:checked");
+      let toppings = Array.from(document.querySelectorAll("input[type='checkbox']:checked"))
+        .map(cb => cb.value);
+      let delivery = document.querySelector("input[name='delivery']:checked");
+
+      let total = 0;
+      if (size) total += parseInt(size.dataset.price);
+      document.querySelectorAll("input[type='checkbox']:checked").forEach(cb => total += parseInt(cb.dataset.price));
+
+      summary.innerHTML = `
+        <h2>Order Summary</h2>
+        <p><strong>Size:</strong> ${size ? size.value : "Not selected"}</p>
+        <p><strong>Toppings:</strong> ${toppings.length ? toppings.join(", ") : "None"}</p>
+        <p><strong>Add-ons:</strong> ${toppings.length ? "" : ""}</p>
+        <p><strong>Delivery:</strong> ${delivery ? delivery.value : "Not selected"}</p>
+        <p class="price">Total Price: ₹${total}</p>
+      `;
+    }
+
+    document.querySelectorAll("input").forEach(input => {
+      input.addEventListener("change", updateSummary);
+    });
+
+    placeOrder.addEventListener("click", () => {
+      alert("✅ Order Placed Successfully!\n\nCheck your summary for details.");
+    });
+
+    resetOrder.addEventListener("click", () => {
+      document.querySelectorAll("input").forEach(input => input.checked = false);
+      updateSummary();
+    });
+
+    updateSummary();
+  </script>
+</body>
+</html>
